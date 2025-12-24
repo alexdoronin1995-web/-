@@ -1,0 +1,961 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Давай дальше — учебный режим</title>
+  <style>
+    :root{
+      color-scheme: light;
+      --bg0: #0b1220;
+      --bg1: #0b1220;
+      --panel: rgba(255,255,255,.08);
+      --panel2: rgba(255,255,255,.10);
+      --stroke: rgba(255,255,255,.14);
+      --text: rgba(255,255,255,.92);
+      --muted: rgba(255,255,255,.68);
+      --shadow: 0 14px 40px rgba(0,0,0,.28);
+      --radius: 16px;
+      --radius2: 14px;
+      --danger: #b42318;
+      --ok: #027a48;
+    }
+    @media (prefers-color-scheme: light){
+      :root{
+        color-scheme: light;
+        --bg0: #f6f7fb;
+        --bg1: #eef2ff;
+        --panel: rgba(255,255,255,.78);
+        --panel2: rgba(255,255,255,.92);
+        --stroke: rgba(16,24,40,.10);
+        --text: rgba(16,24,40,.92);
+        --muted: rgba(16,24,40,.62);
+        --shadow: 0 16px 44px rgba(16,24,40,.12);
+      }
+    }
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, "Noto Sans", "Liberation Sans";
+      color: var(--text);
+      background:
+        radial-gradient(900px 520px at 10% 0%, rgba(99,102,241,.18), transparent 60%),
+        radial-gradient(900px 520px at 90% 10%, rgba(16,185,129,.14), transparent 55%),
+        linear-gradient(180deg, var(--bg1), var(--bg0));
+    }
+    .container{ width:min(1460px, calc(100vw - 32px)); margin: 18px auto 28px; }
+    .topbar{
+      display:flex; align-items:center; justify-content: space-between; gap:12px;
+      padding: 14px 14px; border: 1px solid var(--stroke);
+      background: linear-gradient(180deg, var(--panel2), var(--panel));
+      border-radius: var(--radius); box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+    .controls{ display:flex; gap:10px; align-items:center; flex-wrap: wrap; }
+    .meta{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; justify-content:flex-end; text-align:right; }
+
+    .pill{
+      display:inline-block; padding: 5px 10px; border: 1px solid var(--stroke);
+      border-radius: 999px; font-size: 12px; color: var(--muted);
+      background: rgba(0,0,0,.04); white-space: nowrap;
+    }
+    .pill.danger{ border-color: rgba(180,35,24,.35); color: rgba(180,35,24,.95); background: rgba(180,35,24,.07); }
+    .pill.ok{ border-color: rgba(2,122,72,.35); color: rgba(2,122,72,.95); background: rgba(2,122,72,.07); }
+    .episodeTitle{ font-weight: 700; color: var(--text); }
+
+    button{
+      padding: 10px 12px; border-radius: 12px; border: 1px solid var(--stroke);
+      background: rgba(0,0,0,.14); color: var(--text);
+      cursor:pointer;
+      transition: transform .08s ease, background .15s ease, border-color .15s ease, opacity .15s ease;
+    }
+    button:hover{ transform: translateY(-1px); background: rgba(0,0,0,.18); }
+    button:active{ transform: translateY(0px); }
+    button.secondary{ background: transparent; }
+    button:disabled{ opacity:.45; cursor:not-allowed; transform:none; }
+
+    .layout{ display:grid; grid-template-columns: 1fr 340px; gap: 14px; margin-top: 14px; }
+    @media (max-width: 1040px){
+      .layout{ grid-template-columns: 1fr; }
+      .meta{ justify-content:flex-start; text-align:left; }
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .card{
+      border: 1px solid var(--stroke);
+      background: linear-gradient(180deg, var(--panel2), var(--panel));
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+      overflow:hidden;
+    }
+
+    .card h3{
+      margin: 0 0 10px;
+      font-size: clamp(14px, .45vw + 13px, 16px);
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+
+    .muted{ color: var(--muted); font-size: 12px; }
+
+    .card img.hero{
+      width:100%;
+      height: 288px;
+      object-fit: cover;
+      border-radius: var(--radius2);
+      border: 1px solid var(--stroke);
+    }
+
+    .flagRow{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      margin-top: 10px;
+      padding: 10px 10px;
+      border-radius: 14px;
+      border: 1px solid var(--stroke);
+      background: rgba(0,0,0,.03);
+    }
+    .flagImg{
+      width: 64px;
+      height: 42px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--stroke);
+      flex: 0 0 auto;
+    }
+    .flagText{ font-size: 13px; line-height: 1.25; color: var(--text); }
+
+    /* Mini map image (OSM export) */
+    .miniMapImg{
+      width: 180px;
+      height: 110px;
+      object-fit: cover;
+      border-radius: 12px;
+      border: 1px solid var(--stroke);
+      background: rgba(0,0,0,.03);
+      flex: 0 0 auto;
+    }
+
+    .card ul{ margin: 10px 0 0 18px; padding: 0; }
+    .card li{ margin: 6px 0; line-height: 1.42; }
+
+    a{ color: inherit; text-decoration: underline; text-decoration-color: rgba(99,102,241,.55); }
+    a:hover{ text-decoration-color: rgba(99,102,241,.95); }
+
+    .history{
+      border: 1px solid var(--stroke);
+      background: linear-gradient(180deg, var(--panel2), var(--panel));
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+    .history h3{ margin:0 0 10px; font-size: 16px; letter-spacing: -0.01em; }
+    .historyList{
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+      max-height: 560px;
+      overflow:auto;
+      padding-right: 6px;
+    }
+    .historyItem{ display:flex; gap:10px; align-items:center; }
+    .historyItem button{ padding: 8px 10px; border-radius: 12px; }
+
+    input[type="number"], input[type="text"]{
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--stroke);
+      background: rgba(255,255,255,.05);
+      color: var(--text);
+      outline: none;
+    }
+    .inline{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+    .inline input[type="number"]{ width:140px; }
+    .err{ color: var(--danger); font-size:12px; margin-top:8px; }
+
+    .overlay{
+      position:fixed; inset:0;
+      background: rgba(0,0,0,.45);
+      display:none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 9999;
+    }
+    .overlay.show{ display:flex; }
+    .modal{
+      width:min(920px, 100%);
+      border: 1px solid var(--stroke);
+      background: linear-gradient(180deg, var(--panel2), var(--panel));
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+      padding: 14px;
+    }
+    .modalTop{
+      display:flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .modalTitle{
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      font-size: 16px;
+    }
+    .modalGrid{
+      display:grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
+    .qCard{
+      border: 1px solid var(--stroke);
+      border-radius: 14px;
+      padding: 12px;
+      background: rgba(0,0,0,.03);
+    }
+    .qTitle{ font-weight: 700; font-size: 13px; margin-bottom: 8px; color: var(--text); }
+    .qItem{ margin-bottom: 10px; }
+    .qItem label{ display:block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .resultBox{
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--stroke);
+      background: rgba(0,0,0,.03);
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.35;
+    }
+    .resultBox.ok{ border-color: rgba(2,122,72,.35); background: rgba(2,122,72,.07); }
+    .resultBox.bad{ border-color: rgba(180,35,24,.35); background: rgba(180,35,24,.07); }
+    .small{ font-size: 12px; color: var(--muted); }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="topbar">
+      <div class="controls">
+        <button id="nextBtn">Давай дальше</button>
+        <button id="testBtn" class="secondary">Я всё понял</button>
+        <button id="prevBtn" class="secondary">← Назад</button>
+        <button id="nextHistBtn" class="secondary">Вперёд →</button>
+        <button id="clearBtn" class="secondary">Сбросить историю</button>
+      </div>
+
+      <div class="meta">
+        <div class="pill">Выпуск: <span id="epNum" class="episodeTitle">—</span></div>
+        <div class="pill" id="epMeta"></div>
+        <div class="pill" id="gatePill"></div>
+      </div>
+    </div>
+
+    <div class="layout">
+      <div class="grid">
+        <div class="card"><h3>1) Столица / культура / флаг</h3><div id="capital"></div></div>
+        <div class="card"><h3>2) Нейробиология (учебник)</h3><div id="neuro"></div></div>
+        <div class="card"><h3>3) Квантовая физика (учебник)</h3><div id="quantum"></div></div>
+        <div class="card"><h3>4) Психология (учебник)</h3><div id="psy"></div></div>
+        <div class="card"><h3>5) Великий человек / модный дом</h3><div id="person"></div></div>
+      </div>
+
+      <aside class="history">
+        <h3>История</h3>
+        <div class="muted">Навигация свободна. Блокировка влияет только на «Давай дальше» для текущего выпуска.</div>
+        <div class="inline" style="margin:10px 0;">
+          <input id="jumpInput" type="number" min="1" placeholder="№ выпуска">
+          <button id="jumpBtn" class="secondary" style="padding:10px 12px;">Перейти</button>
+        </div>
+        <div id="historyList" class="historyList"></div>
+      </aside>
+    </div>
+  </div>
+
+  <div id="overlay" class="overlay" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modalTop">
+        <div>
+          <div class="modalTitle">Мини‑тест по текущему выпуску</div>
+          <div class="small">Ошибок должно быть ≤ 2, иначе «Давай дальше» заблокирована для этого выпуска.</div>
+        </div>
+        <div class="inline">
+          <button id="submitTestBtn">Проверить</button>
+          <button id="closeTestBtn" class="secondary">Закрыть</button>
+        </div>
+      </div>
+
+      <div id="testGrid" class="modalGrid"></div>
+      <div id="testResult" class="resultBox" style="display:none;"></div>
+    </div>
+  </div>
+
+<script>
+/** Wikipedia REST summary + links/media (REST API reference). */
+const LANG = "ru";
+const WIKI_SUMMARY = (lang) => `https://${lang}.wikipedia.org/api/rest_v1/page/summary/`;
+const WIKI_MEDIA  = (lang, title) => `https://${lang}.wikipedia.org/w/rest.php/v1/page/${encodeURIComponent(title)}/links/media`;
+
+function nowStr(){ return new Date().toLocaleString("ru-RU"); }
+function safeText(s){ return (s || "").replaceAll("<","&lt;").replaceAll(">","&gt;"); }
+
+function render(el, {img, title, text, bullets, creditHtml, link, error, extraHtml}) {
+  el.innerHTML = `
+    ${img ? `<img class="hero" src="${img}" alt="">` : ``}
+    ${title ? `<div class="muted" style="margin-top:8px">${safeText(title)}</div>` : ``}
+    ${text ? `<div style="margin-top:6px; line-height:1.55">${safeText(text)}</div>` : ``}
+    ${bullets?.length ? `<ul>${bullets.map(x=>`<li>${safeText(x)}</li>`).join("")}</ul>` : ``}
+    ${extraHtml ? extraHtml : ``}
+    ${creditHtml ? `<div class="muted" style="margin-top:10px">${creditHtml}</div>` : ``}
+    ${link ? `<div class="muted" style="margin-top:8px"><a href="${link}" target="_blank" rel="noreferrer">Открыть источник</a></div>` : ``}
+    ${error ? `<div class="err">Ошибка: ${safeText(error)}</div>` : ``}
+  `;
+}
+
+async function fetchJson(url) {
+  const r = await fetch(url, { headers: { "accept": "application/json" }});
+  const ct = r.headers.get("content-type") || "";
+  const body = ct.includes("application/json") ? await r.json() : await r.text();
+  if (!r.ok) throw new Error(`${r.status} ${r.statusText}`);
+  return body;
+}
+async function wikiSummary(title) { return fetchJson(WIKI_SUMMARY(LANG) + encodeURIComponent(title)); }
+
+async function wikiImageFallback(title) {
+  const data = await fetchJson(WIKI_MEDIA(LANG, title));
+  const files = data?.files || [];
+  for (const f of files) {
+    const preview = f?.image?.url || f?.thumbnail?.url || f?.url;
+    if (preview && typeof preview === "string") return preview;
+  }
+  return "";
+}
+
+async function getWikiTextAndImage(title) {
+  const s = await wikiSummary(title);
+  let img = s?.thumbnail?.source || "";
+  if (!img) { try { img = await wikiImageFallback(title); } catch {} }
+  return { summary: s, img };
+}
+
+/** Координаты берём из Wikipedia REST summary (поле coordinates) */
+function getCoordsFromWikiSummary(summary){
+  const c = summary?.coordinates;
+  if (!c) return null;
+  const lat = Number(c.lat);
+  const lon = Number(c.lon);
+  if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+  return { lat, lon };
+}
+
+/**
+ * Генерация мини-карты как изображения из OpenStreetMap export/embed.
+ * Это просто ссылка на картинку (без API ключа).
+ */
+function osmStaticImgUrl(lat, lon, zoom = 2, w = 360, h = 220){
+  // Размеры подгоняем под нашу мини-карту (180x110 CSS, но картинку лучше 2x)
+  const sizeW = Math.max(180, Math.min(900, w));
+  const sizeH = Math.max(110, Math.min(900, h));
+
+  // bbox вокруг точки: чем больше zoom, тем меньше bbox.
+  // Для мини-карты "в какой части мира" zoom=2..3.
+  const spanLon = 80 / Math.pow(2, zoom - 2);
+  const spanLat = 45 / Math.pow(2, zoom - 2);
+
+  const left   = lon - spanLon;
+  const right  = lon + spanLon;
+  const top    = lat + spanLat;
+  const bottom = lat - spanLat;
+
+  const bbox = `${left},${bottom},${right},${top}`;
+
+  // Вариант через экспорт изображений (из embed делается png):
+  // https://www.openstreetmap.org/export/embed.html?bbox=...&layer=mapnik&marker=lat,lon
+  // Затем можно попросить браузер отрисовать этот HTML как картинку нельзя,
+  // поэтому используем прямой png эндпоинт export (работает в большинстве случаев):
+  // https://www.openstreetmap.org/export/finish?bbox=...&mapnik_format=png
+  // Но marker там нет, поэтому используем другой трюк: static "map" часто проще сделать через сторонний сервис.
+  // Чтобы без ключей и максимально совместимо: используем tile + маркер невозможно.
+  // Поэтому: используем embed.html как "картинку" через <img> (часто работает, потому что отдаётся HTML — но браузер не покажет в img).
+  // Решение: используем Wikimedia Maps (Kartographer) статические изображения.
+  return wikimediaKartographerStatic(lat, lon, 2, 360, 220);
+}
+
+/**
+ * Wikimedia Kartographer static map:
+ * https://maps.wikimedia.org/img/osm-intl,ZOOM,LAT,LON,WIDTHxHEIGHT.png
+ * Без ключа, обычно стабильно, и отлично подходит под "где на карте".
+ */
+function wikimediaKartographerStatic(lat, lon, zoom=2, w=360, h=220){
+  const W = Math.max(180, Math.min(1024, w));
+  const H = Math.max(110, Math.min(1024, h));
+  return `https://maps.wikimedia.org/img/osm-intl,${zoom},${lat},${lon},${W}x${H}.png`;
+}
+
+/** === Content === */
+const neuroLessons = [
+  {
+    title:"Урок 1: Нейрон — базовая единица",
+    text:"Нейробиология изучает, как нервная система кодирует, передаёт и преобразует информацию. Базовые «кирпичи» — нейроны и их связи (синапсы). У нейрона обычно выделяют 3 части: дендриты (вход), тело/сома (интеграция), аксон (выход). Полезная мысль на старте: мозг — это сеть, и многое определяется схемой соединений и тем, какие сигналы приходят одновременно.",
+    bullets:[
+      "Маршрут сигнала: вход → интеграция → выход → синапс → следующий нейрон.",
+      "Типы (упрощённо): сенсорные, моторные, вставочные — собираются в цепи/контуры.",
+      "Один нейрон получает множество входов и «решает», будет ли выходной импульс.",
+      "Часть нейронов возбуждает, часть тормозит — это помогает устойчивости сети.",
+      "Нейроны поддерживаются глией (подсказка на будущее, без деталей)."
+    ],
+    quiz:[
+      { kind:"choice", q:"Что чаще всего выполняет роль «входа» нейрона?", options:["Аксон","Дендриты","Синаптическая щель"], answer:"Дендриты" },
+      { kind:"short",  q:"Куда обычно передаётся выходной сигнал нейрона?", answerContains:["аксон","синапс"] }
+    ]
+  },
+  {
+    title:"Урок 2: Электрический сигнал (идея потенциала действия)",
+    text:"Нейрон — электрохимическая система: на мембране поддерживается разность потенциалов благодаря ионам и каналам. Потенциал действия — короткое событие, которое бежит по аксону и передаёт информацию на расстояние. Это не «ток по проводу» в бытовом смысле, а волна изменения состояния мембраны. Часто информацию удобно мыслить как частоту и паттерн импульсов (когда и как часто нейрон «стреляет»).",
+    bullets:[
+      "Сигнал распространяется как волна возбуждения вдоль мембраны.",
+      "Скорость зависит от диаметра аксона и миелина (изоляции).",
+      "После импульса есть рефрактерный период — помогает сигналу идти вперёд.",
+      "Кодирование: частота/ритм импульсов часто несут смысл (упрощение).",
+      "Нейрон интегрирует входы во времени (не только «прямо сейчас»)."
+    ],
+    quiz:[
+      { kind:"choice", q:"Зачем миелин аксону (в общем смысле)?", options:["Чтобы нейрон стал больше","Чтобы сигнал шёл быстрее/эффективнее","Чтобы медиатор выделялся сильнее"], answer:"Чтобы сигнал шёл быстрее/эффективнее" }
+    ]
+  },
+  {
+    title:"Урок 3: Синапсы и нейромедиаторы",
+    text:"В химическом синапсе один нейрон выделяет нейромедиатор, а другой «считывает» его рецепторами. Вход может быть возбуждающим или тормозным; нейрон суммирует много входов и формирует выход. Это база для понимания обучения: опыт меняет эффективность синапсов (пластичность), из-за чего сеть начинает реагировать иначе.",
+    bullets:[
+      "Нейрон суммирует тысячи входов: возбуждение и торможение.",
+      "Баланс E/I стабилизирует работу сети.",
+      "Пластичность: опыт меняет силу/число синапсов.",
+      "Модуляторы (например, дофамин) меняют «важность» обучения (общая идея).",
+      "Шум и вариативность — нормальная часть работы мозга."
+    ],
+    quiz:[
+      { kind:"choice", q:"Как в общих чертах нейроны «общаются» в химическом синапсе?", options:["Передают воздух","Выделяют нейромедиаторы","Меняют гравитацию"], answer:"Выделяют нейромедиаторы" },
+      { kind:"short", q:"Зачем нужно торможение в сети?", answerContains:["стаб","баланс","предотв","устойчив"] }
+    ]
+  }
+];
+
+const quantumLessons = [
+  {
+    title:"Урок 1: Зачем нужна квантовая физика",
+    text:"Классическая физика отлично описывает макромир, но в микромире появляются дискретность и вероятностный характер предсказаний. Квантовая теория обычно не говорит «будет точно так», она даёт вероятности исходов измерений. Важно освоить: «состояние» и «измерение».",
+    bullets:[
+      "Квант — минимальная порция величины в конкретном контексте.",
+      "Фотоны — удобная модель квантов света.",
+      "Вероятностность — про результат измерения, а не про «случайные законы».",
+      "Квантовая физика лежит в основе лазеров и электроники (общо).",
+      "Измерение влияет на то, что фиксируется (интуитивно)."
+    ],
+    quiz:[
+      { kind:"choice", q:"Что квантовая теория часто предсказывает вместо одного точного исхода?", options:["Вероятности исходов","Температуру Вселенной","Только цвета"], answer:"Вероятности исходов" }
+    ]
+  },
+  {
+    title:"Урок 2: Волново-частичный дуализм",
+    text:"Микрообъекты могут давать интерференцию (как волны), но регистрируются «по одному» (как частицы). Ключ — в постановке эксперимента: что измеряем и как устроен детектор.",
+    bullets:[
+      "Интерференция — волновой признак.",
+      "Детектор фиксирует отдельные события.",
+      "Изменение измерения меняет наблюдаемую картину.",
+      "Есть ограничения совместного знания величин (интуитивно).",
+      "Дуализм — это язык описания экспериментов."
+    ],
+    quiz:[
+      { kind:"choice", q:"Какой эффект считается «волновым» признаком в классическом примере?", options:["Интерференция","Ржавчина","Трение"], answer:"Интерференция" },
+      { kind:"short", q:"Почему важен способ измерения?", answerContains:["меняет","влияет","постанов","детектор"] }
+    ]
+  },
+  {
+    title:"Урок 3: Суперпозиция (интуиция)",
+    text:"Квантовое состояние может быть сочетанием вариантов (суперпозиция). До измерения — вероятности, после измерения — один конкретный результат. Это ключ к пониманию кубитов и квантовых технологий.",
+    bullets:[
+      "Суперпозиция — сочетание возможных состояний.",
+      "Измерение даёт один исход.",
+      "Эффекты связаны с интерференцией амплитуд.",
+      "Сложность — сохранить суперпозицию (декогеренция; без деталей).",
+      "Управление суперпозициями важно для вычислений."
+    ],
+    quiz:[
+      { kind:"choice", q:"Что происходит при измерении в упрощённой картине?", options:["Получаем один исход","Всегда получаем два исхода","Ничего не меняется"], answer:"Получаем один исход" }
+    ]
+  }
+];
+
+const psyLessons = [
+  {
+    title:"Урок 1: Психология как наука",
+    text:"Психология изучает поведение и психические процессы. Научный подход означает: гипотезы, измерения, проверка, повторяемость. Важный принцип: корреляция не равна причинности.",
+    bullets:[
+      "Поведение — наблюдаемое; процессы — объясняют поведение.",
+      "Корреляция ≠ причинность.",
+      "Эксперимент чаще даёт причинные выводы.",
+      "Статистика помогает отличить эффект от случайности.",
+      "Важны валидность и надёжность измерений."
+    ],
+    quiz:[
+      { kind:"choice", q:"Почему корреляция не равна причинности?", options:["Потому что совпадение не доказывает влияние","Потому что математика запрещает","Потому что так принято"], answer:"Потому что совпадение не доказывает влияние" }
+    ]
+  },
+  {
+    title:"Урок 2: Внимание и ресурсы",
+    text:"Внимание ограничено. «Многозадачность» чаще означает переключение и потери времени/качества. Управление вниманием — основа обучения.",
+    bullets:[
+      "Фокус и мониторинг — два режима внимания.",
+      "Переключение даёт цену: ошибки и замедление.",
+      "Уведомления конкурируют за внимание.",
+      "Один блок без отвлечений часто эффективнее.",
+      "Навык: заранее решать, что игнорировать."
+    ],
+    quiz:[
+      { kind:"choice", q:"Что чаще всего скрывается под «многозадачностью»?", options:["Параллельная обработка без потерь","Быстрое переключение с потерями","Сон на рабочем месте"], answer:"Быстрое переключение с потерями" },
+      { kind:"short", q:"Как называется потеря времени/качества при смене задач?", answerContains:["переключ","цена"] }
+    ]
+  },
+  {
+    title:"Урок 3: Память (скелет модели)",
+    text:"Память описывают как кодирование → хранение → извлечение. Частые проблемы — слабое кодирование или недостаток подсказок для извлечения. Самопроверка часто сильнее перечитывания.",
+    bullets:[
+      "Смысл и связи помогают сильнее простого повторения.",
+      "Контекст и подсказки помогают извлечению.",
+      "Забывание — нормальный механизм.",
+      "Самопроверка усиливает след памяти.",
+      "Извлечение — реконструкция, а не «видеозапись»."
+    ],
+    quiz:[
+      { kind:"choice", q:"Какая последовательность этапов памяти чаще всего используется в базовой модели?", options:["Хранение→Кодирование→Извлечение","Кодирование→Хранение→Извлечение","Извлечение→Хранение→Кодирование"], answer:"Кодирование→Хранение→Извлечение" }
+    ]
+  }
+];
+
+const capitals = [
+  { city:"Токио", flag:"Флаг Токио", culture:"Традиции + технологичная культура мегаполиса; гастрономия, музеи, районы с разным «характером», сильный общественный транспорт.", flagWikiPage:"Флаг Токио" },
+  { city:"Лиссабон", flag:"Флаг Португалии", culture:"Фаду, азулежу, океанская история; холмы и смотровые площадки, трамваи, кварталы старого города.", flagWikiPage:"Флаг Португалии" },
+  { city:"Мехико", flag:"Флаг Мексики", culture:"Смешение доколумбовой и испанской культур; мощная кухня, музеи, уличное искусство и городские праздники.", flagWikiPage:"Флаг Мексики" }
+];
+
+const people = [
+  { name:"Иван Айвазовский", works:["«Девятый вал»","«Чёрное море»","«Битва при Синопе»"], hint:"Маринист: свет, атмосфера, движение воды; драматические сюжеты, эффект «свечения», внимание к состоянию моря." },
+  { name:"Заха Хадид", works:["MAXXI (Рим)","Heydar Aliyev Center","Guangzhou Opera House"], hint:"Неофутуризм и текучие формы; архитектура как динамика, сложная геометрия, сильный визуальный язык." },
+  { name:"Коко Шанель", works:["Дом Chanel","маленькое чёрное платье","твидовый жакет"], hint:"Реформировала женскую моду XX века; упор на удобство, силуэт, минимализм и «коды» бренда." }
+];
+
+function capitalFacts(ep){
+  if (ep.capital.city === "Мехико") {
+    return [
+      "Флаг Мексики — вертикальный триколор зелёный‑белый‑красный с гербом в центре белой полосы.",
+      "Герб показывает орла на кактусе со змеёй; мотив связан с легендой об основании города ацтеков.",
+      "Символика орла и змеи — один из самых узнаваемых национальных образов Мексики."
+    ];
+  }
+  if (ep.capital.city === "Токио") {
+    return [
+      "Токио — столица Японии и один из крупнейших мегаполисов мира.",
+      "Город часто называют сочетанием традиции и ультрасовременности.",
+      "У Токио есть собственный флаг метрополии как региональный символ."
+    ];
+  }
+  return [
+    "Лиссабон — столица Португалии и важный культурный центр страны.",
+    "Португальская культура известна фаду и азулежу.",
+    "Город запоминается холмами, трамваями и смотровыми площадками."
+  ];
+}
+
+function buildCapitalQuiz(ep){
+  return [
+    { kind:"choice", q:`Что является столицей/городом темы #1?`, options:[ep.capital.city, ep.person.name, "Нейрон", "Интерференция"], answer: ep.capital.city },
+    { kind:"short", q:`Назови один элемент из блока флага/фактов/культуры (пример: триколор/орёл/змея/азулежу/фаду/музеи).`, answerContains: ["трикол","орел","зме","ацтек","азулеж","фаду","музе","трам","кварт","транспорт","культур","флаг"] }
+  ];
+}
+function buildPersonQuiz(ep){
+  return [
+    { kind:"choice", q:`Кто герой рубрики #5 в этом выпуске?`, options:[ep.person.name, ep.capital.city, "Дендриты", "Суперпозиция"], answer: ep.person.name },
+    { kind:"short", q:`Назови одну работу/проект из списка (можно 1–2 слова).`, answerContains: ep.person.works.map(w => w.toLowerCase().replaceAll("«","").replaceAll("»","")) }
+  ];
+}
+
+/** Store + Gate */
+const STORE_KEY = "dd_episode_store_quiz_gate_v5_mapimg_wiki_coords";
+function loadStore(){ return JSON.parse(localStorage.getItem(STORE_KEY) || '{"episodes":[],"cursor":-1,"gate":{}}'); }
+function saveStore(s){ localStorage.setItem(STORE_KEY, JSON.stringify(s)); }
+function episodeId(ep){ return ep.createdAt; }
+
+function buildEpisode(prev) {
+  const next = (idx, arr) => Math.min((idx ?? -1) + 1, arr.length - 1);
+  return {
+    createdAt: nowStr(),
+    capital: capitals[Math.floor(Math.random()*capitals.length)],
+    person: people[Math.floor(Math.random()*people.length)],
+    neuroIdx: next(prev?.neuroIdx, neuroLessons),
+    quantIdx: next(prev?.quantIdx, quantumLessons),
+    psyIdx: next(prev?.psyIdx, psyLessons),
+  };
+}
+
+function renderHistory(store){
+  const list = document.getElementById("historyList");
+  list.innerHTML = "";
+  store.episodes.forEach((ep, i) => {
+    const div = document.createElement("div");
+    div.className = "historyItem";
+    const btn = document.createElement("button");
+    btn.className = "secondary";
+    btn.textContent = "#" + (i+1);
+    btn.onclick = () => { store.cursor = i; saveStore(store); renderEpisode(store, ep); };
+    const meta = document.createElement("div");
+    meta.className = "muted";
+    meta.textContent = ep.createdAt;
+    div.appendChild(btn);
+    div.appendChild(meta);
+    list.appendChild(div);
+  });
+}
+
+function isEpisodePassed(store, ep){
+  const g = store.gate?.[episodeId(ep)];
+  return !!g?.passed;
+}
+function updateGateUI(store, ep){
+  const passed = isEpisodePassed(store, ep);
+  const pill = document.getElementById("gatePill");
+  const nextBtn = document.getElementById("nextBtn");
+  if (passed){
+    pill.className = "pill ok";
+    pill.textContent = "Тест: пройден";
+    nextBtn.disabled = false;
+  } else {
+    pill.className = "pill danger";
+    pill.textContent = "Тест: не пройден";
+    nextBtn.disabled = true;
+    nextBtn.title = "Сначала нажми «Я всё понял» и пройди тест (ошибок ≤ 2).";
+  }
+}
+
+/** Test modal */
+const overlay = document.getElementById("overlay");
+const testGrid = document.getElementById("testGrid");
+const testResult = document.getElementById("testResult");
+function showModal(){ overlay.classList.add("show"); overlay.setAttribute("aria-hidden","false"); }
+function hideModal(){ overlay.classList.remove("show"); overlay.setAttribute("aria-hidden","true"); }
+function qId(prefix, i, j){ return `${prefix}_${i}_${j}`; }
+
+function renderTest(ep){
+  testGrid.innerHTML = "";
+  testResult.style.display = "none";
+  testResult.className = "resultBox";
+  testResult.textContent = "";
+
+  const neuro = neuroLessons[ep.neuroIdx];
+  const quant = quantumLessons[ep.quantIdx];
+  const psy   = psyLessons[ep.psyIdx];
+
+  const sections = [
+    { key:"cap", title:"1) Столица", questions: buildCapitalQuiz(ep) },
+    { key:"neuro", title:"2) Нейробиология", questions: neuro.quiz },
+    { key:"quant", title:"3) Квантовая физика", questions: quant.quiz },
+    { key:"psy", title:"4) Психология", questions: psy.quiz },
+    { key:"person", title:"5) Великий человек/дом", questions: buildPersonQuiz(ep) },
+  ];
+
+  sections.forEach((sec, si) => {
+    const card = document.createElement("div");
+    card.className = "qCard";
+    card.innerHTML = `<div class="qTitle">${safeText(sec.title)}</div>`;
+    sec.questions.forEach((q, qi) => {
+      const wrap = document.createElement("div");
+      wrap.className = "qItem";
+      const label = document.createElement("label");
+      label.textContent = q.q;
+      wrap.appendChild(label);
+
+      if (q.kind === "choice"){
+        const select = document.createElement("select");
+        select.id = qId(sec.key, si, qi);
+        select.style.width = "100%";
+        select.style.padding = "10px 12px";
+        select.style.borderRadius = "12px";
+        select.style.border = "1px solid var(--stroke)";
+        select.style.background = "rgba(255,255,255,.05)";
+        select.style.color = "var(--text)";
+        const opts = ["— выбери —", ...q.options];
+        opts.forEach((o) => {
+          const opt = document.createElement("option");
+          opt.value = o;
+          opt.textContent = o;
+          select.appendChild(opt);
+        });
+        wrap.appendChild(select);
+      } else {
+        const inp = document.createElement("input");
+        inp.type = "text";
+        inp.placeholder = "Ответ…";
+        inp.id = qId(sec.key, si, qi);
+        wrap.appendChild(inp);
+      }
+      card.appendChild(wrap);
+    });
+    testGrid.appendChild(card);
+  });
+}
+
+function normalize(s){
+  return (s || "").toLowerCase().trim().replaceAll("ё","е").replace(/\s+/g," ");
+}
+function checkAnswer(q, userValue){
+  if (q.kind === "choice") return userValue === q.answer;
+  const u = normalize(userValue);
+  if (!u) return false;
+  const contains = (q.answerContains || []).map(normalize).filter(Boolean);
+  if (contains.length === 0) return false;
+  return contains.some(token => u.includes(token));
+}
+function gradeTest(store, ep){
+  const neuro = neuroLessons[ep.neuroIdx];
+  const quant = quantumLessons[ep.quantIdx];
+  const psy   = psyLessons[ep.psyIdx];
+
+  const sections = [
+    { key:"cap", questions: buildCapitalQuiz(ep) },
+    { key:"neuro", questions: neuro.quiz },
+    { key:"quant", questions: quant.quiz },
+    { key:"psy", questions: psy.quiz },
+    { key:"person", questions: buildPersonQuiz(ep) },
+  ];
+
+  let total = 0, wrong = 0;
+  sections.forEach((sec, si) => {
+    sec.questions.forEach((q, qi) => {
+      total++;
+      const el = document.getElementById(qId(sec.key, si, qi));
+      const val = el ? el.value : "";
+      if (!checkAnswer(q, val)) wrong++;
+    });
+  });
+
+  const passed = wrong <= 2;
+  store.gate = store.gate || {};
+  store.gate[episodeId(ep)] = { passed, lastErrors: wrong, lastTotal: total, checkedAt: nowStr() };
+  saveStore(store);
+  return { passed, wrong, total };
+}
+
+/** Flag image from Wikipedia */
+async function getFlagThumb(capitalObj){
+  if (!capitalObj?.flagWikiPage) return "";
+  try {
+    const { img } = await getWikiTextAndImage(capitalObj.flagWikiPage);
+    return img || "";
+  } catch { return ""; }
+}
+
+/** Render episode */
+async function renderEpisode(store, ep){
+  document.getElementById("epNum").textContent = "#" + (store.cursor + 1);
+  document.getElementById("epMeta").textContent =
+    `Нейро: ${ep.neuroIdx+1}/${neuroLessons.length} · Квант: ${ep.quantIdx+1}/${quantumLessons.length} · Псих: ${ep.psyIdx+1}/${psyLessons.length}`;
+
+  document.getElementById("prevBtn").disabled = store.cursor <= 0;
+  document.getElementById("nextHistBtn").disabled = store.cursor >= store.episodes.length - 1;
+  updateGateUI(store, ep);
+
+  const n = neuroLessons[ep.neuroIdx];
+  render(document.getElementById("neuro"), { title: n.title, text: n.text, bullets: [...n.bullets] });
+
+  const qq = quantumLessons[ep.quantIdx];
+  render(document.getElementById("quantum"), { title: qq.title, text: qq.text, bullets: [...qq.bullets] });
+
+  const ps = psyLessons[ep.psyIdx];
+  render(document.getElementById("psy"), { title: ps.title, text: ps.text, bullets: [...ps.bullets] });
+
+  // 1) Capital
+  const capEl = document.getElementById("capital");
+  render(capEl, { title: ep.capital.city, text: "Загружаю…", bullets:[`Культура: ${ep.capital.culture}`] });
+
+  try {
+    const [city, flagThumb] = await Promise.all([
+      getWikiTextAndImage(ep.capital.city),
+      getFlagThumb(ep.capital)
+    ]);
+
+    const facts = capitalFacts(ep);
+
+    const coords = getCoordsFromWikiSummary(city.summary);
+    const mapUrl = coords ? wikimediaKartographerStatic(coords.lat, coords.lon, 2, 360, 220) : "";
+
+    const extraHtml = `
+      <div class="flagRow">
+        ${flagThumb ? `<img class="flagImg" src="${flagThumb}" alt="flag">` : ``}
+        <div style="flex:1 1 auto;">
+          <div class="flagText">Флаг: <b>${safeText(ep.capital.flag)}</b></div>
+          <div class="muted" style="margin-top:4px">Где находится на карте мира:</div>
+        </div>
+        ${mapUrl ? `<img class="miniMapImg" src="${mapUrl}" alt="map">` : `<div class="muted">Карта недоступна</div>`}
+      </div>
+
+      <div class="muted" style="margin-top:10px">3 интересных факта:</div>
+      <ul>
+        <li>${safeText(facts[0])}</li>
+        <li>${safeText(facts[1])}</li>
+        <li>${safeText(facts[2])}</li>
+      </ul>
+    `;
+
+    render(capEl, {
+      img: city.img,
+      title: ep.capital.city,
+      text: ((city.summary.extract || "Нет краткого описания.")).slice(0, 860) + "…",
+      bullets:[`Культура: ${ep.capital.culture}`],
+      extraHtml,
+      creditHtml: `Изображения: Wikipedia/Wikimedia · Карта: Wikimedia Maps`,
+      link: city.summary?.content_urls?.desktop?.page
+    });
+  } catch (e) {
+    render(capEl, {
+      title: ep.capital.city,
+      text: "Не удалось загрузить данные.",
+      bullets:[`Флаг: ${ep.capital.flag}`, `Культура: ${ep.capital.culture}`],
+      error: String(e.message || e)
+    });
+  }
+
+  // 5) Person
+  const perEl = document.getElementById("person");
+  render(perEl, { title: ep.person.name, text: "Загружаю из Wikipedia…", bullets:[
+    `Стиль/идея: ${ep.person.hint}`,
+    `Прославился: ${ep.person.works.join(", ")}`
+  ]});
+
+  try {
+    const person = await getWikiTextAndImage(ep.person.name);
+    render(perEl, {
+      img: person.img,
+      title: ep.person.name,
+      text: ((person.summary.extract || "Нет краткого описания.")).slice(0, 780) + "…",
+      bullets:[`Стиль/идея: ${ep.person.hint}`, `Прославился: ${ep.person.works.join(", ")}`],
+      creditHtml: person.img ? `Изображение: Wikipedia/Wikimedia` : "",
+      link: person.summary?.content_urls?.desktop?.page
+    });
+  } catch (e) {
+    render(perEl, {
+      title: ep.person.name,
+      text: "Не удалось загрузить Wikipedia.",
+      bullets:[`Стиль/идея: ${ep.person.hint}`, `Прославился: ${ep.person.works.join(", ")}`],
+      error: String(e.message || e)
+    });
+  }
+
+  renderHistory(store);
+}
+
+/** Controls */
+document.getElementById("prevBtn").addEventListener("click", async () => {
+  const store = loadStore();
+  if (store.cursor > 0) store.cursor--;
+  saveStore(store);
+  await renderEpisode(store, store.episodes[store.cursor]);
+});
+document.getElementById("nextHistBtn").addEventListener("click", async () => {
+  const store = loadStore();
+  if (store.cursor < store.episodes.length - 1) store.cursor++;
+  saveStore(store);
+  await renderEpisode(store, store.episodes[store.cursor]);
+});
+document.getElementById("jumpBtn").addEventListener("click", async () => {
+  const store = loadStore();
+  const n = Number(document.getElementById("jumpInput").value);
+  if (!Number.isFinite(n) || n < 1 || n > store.episodes.length) return alert("Нет такого выпуска.");
+  store.cursor = n - 1;
+  saveStore(store);
+  await renderEpisode(store, store.episodes[store.cursor]);
+});
+document.getElementById("clearBtn").addEventListener("click", () => {
+  if (!confirm("Сбросить историю выпусков и прогресс тестов?")) return;
+  localStorage.removeItem(STORE_KEY);
+  location.reload();
+});
+document.getElementById("nextBtn").addEventListener("click", async () => {
+  const store = loadStore();
+  const current = store.episodes[store.cursor];
+  if (!isEpisodePassed(store, current)) {
+    alert("Сначала пройди тест: нажми «Я всё понял». Допускается не более 2 ошибок суммарно.");
+    return;
+  }
+  const prev = store.episodes[store.episodes.length - 1];
+  const ep = buildEpisode(prev);
+  store.episodes.push(ep);
+  store.cursor = store.episodes.length - 1;
+  store.gate = store.gate || {};
+  store.gate[episodeId(ep)] = { passed: false, lastErrors: null, lastTotal: null, checkedAt: null };
+  saveStore(store);
+  await renderEpisode(store, ep);
+});
+
+/** Test modal */
+document.getElementById("testBtn").addEventListener("click", () => {
+  const store = loadStore();
+  const ep = store.episodes[store.cursor];
+  renderTest(ep);
+  showModal();
+});
+document.getElementById("closeTestBtn").addEventListener("click", () => hideModal());
+overlay.addEventListener("click", (e) => { if (e.target === overlay) hideModal(); });
+document.getElementById("submitTestBtn").addEventListener("click", async () => {
+  const store = loadStore();
+  const ep = store.episodes[store.cursor];
+  const res = gradeTest(store, ep);
+
+  testResult.style.display = "block";
+  if (res.passed){
+    testResult.className = "resultBox ok";
+    testResult.textContent = `Готово: ошибок ${res.wrong} из ${res.total}. Тест пройден, можешь нажимать «Давай дальше».`;
+  } else {
+    testResult.className = "resultBox bad";
+    testResult.textContent = `Ошибок ${res.wrong} из ${res.total} (нужно ≤ 2). Исправь ответы и нажми «Проверить» ещё раз.`;
+  }
+  updateGateUI(store, ep);
+});
+
+/** init */
+(async function init(){
+  const store = loadStore();
+  if (store.episodes.length === 0) {
+    const ep = buildEpisode(null);
+    store.episodes.push(ep);
+    store.cursor = 0;
+    store.gate = store.gate || {};
+    store.gate[episodeId(ep)] = { passed: false, lastErrors: null, lastTotal: null, checkedAt: null };
+    saveStore(store);
+  } else if (store.cursor < 0) {
+    store.cursor = store.episodes.length - 1;
+    saveStore(store);
+  }
+
+  const cur = store.episodes[store.cursor];
+  store.gate = store.gate || {};
+  if (!store.gate[episodeId(cur)]) {
+    store.gate[episodeId(cur)] = { passed: false, lastErrors: null, lastTotal: null, checkedAt: null };
+    saveStore(store);
+  }
+
+  await renderEpisode(store, store.episodes[store.cursor]);
+})();
+</script>
+</body>
+</html>
